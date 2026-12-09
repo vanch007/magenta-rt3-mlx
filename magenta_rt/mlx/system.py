@@ -250,7 +250,7 @@ class MagentaRTSystem:
         )
       checkpoint = _CHECKPOINT_REGISTRY[size]
 
-    checkpoint_path = paths.checkpoints_dir() / checkpoint
+    checkpoint_path = paths.resolve_checkpoint(checkpoint)
     logger.info('Loading checkpoint: %s', checkpoint_path)
     load_weights(
         self._sampler, checkpoint_path,
@@ -267,11 +267,20 @@ class MagentaRTSystem:
     # --- Sampling defaults ---
     self.temperature = temperature
     self.top_k = top_k
-    self.cfg_scales = cfg_scales or {
-        'musiccoca': 3.0,
-        'notes': 1.0,
-        'drums': 1.0,
-    }
+    if cfg_scales is not None:
+      self.cfg_scales = cfg_scales
+    elif any(c.key == INPUT_SPECTROSTREAM.key for c in self._model.input_configs):
+      self.cfg_scales = {
+          'musiccoca': 1.4,
+          'audio': 0.6,
+          'role': 3.6,
+      }
+    else:
+      self.cfg_scales = {
+          'musiccoca': 3.0,
+          'notes': 1.0,
+          'drums': 1.0,
+      }
 
     # --- Derived constants ---
     self._num_channels = sum(
@@ -428,7 +437,9 @@ class MagentaRTSystem:
         continue
 
       # If it's already an array or list of tokens (not float embedding), no need to tokenize
-      if isinstance(value, np.ndarray) and value.dtype in (np.float32, np.float64, np.float16, mx.float32, mx.float16, mx.bfloat16):
+      if isinstance(value, mx.array):
+        value = np.asarray(value)
+      if isinstance(value, np.ndarray) and np.issubdtype(value.dtype, np.floating):
         pass # Float embedding, needs tokenization
       elif isinstance(value, (list, np.ndarray)):
         tokenized_conditioning[key] = list(value)
@@ -708,7 +719,9 @@ class MagentaRTSystemMlxfn:
       if value is None:
         continue
 
-      if isinstance(value, np.ndarray) and value.dtype in (np.float32, np.float64, np.float16, mx.float32, mx.float16, mx.bfloat16):
+      if isinstance(value, mx.array):
+        value = np.asarray(value)
+      if isinstance(value, np.ndarray) and np.issubdtype(value.dtype, np.floating):
         pass # Float embedding, needs tokenization
       elif isinstance(value, (list, np.ndarray)):
         tokenized_conditioning[key] = list(value)
@@ -893,6 +906,10 @@ class MagentaRTSystemA2AMlxfn(MagentaRTSystemMlxfn):
     else:
       ss_tokens = np.asarray(input_audio)
 
+    if role is not None and role not in ROLE_NAMES:
+      raise ValueError(
+          f"Unknown role {role!r}; valid roles: {', '.join(ROLE_NAMES)}"
+      )
     conditioning = {
         MUSICCOCA.key: self._style_tokens(style, style_rvq_levels),
         ROLE.key: [-1] if role is None else [ROLE_NAMES.index(role)],

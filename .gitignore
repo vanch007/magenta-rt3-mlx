@@ -18,6 +18,12 @@ outputs/
 # agentic
 AGENTS.md
 .gemini/
+.ai_project.md
+.ai_memory.md
+
+# local model caches & weights
+.hf_cache/
+assets/
 
 # IDE
 .idea

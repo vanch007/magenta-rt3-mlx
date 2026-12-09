@@ -26,9 +26,8 @@ import librosa
 import mlx.core as mx
 import numpy as np
 import scipy.fft
-from scipy.io import wavfile
 
-from magenta_rt import paths
+from magenta_rt import audio, paths
 
 logger = logging.getLogger(__name__)
 
@@ -38,7 +37,7 @@ STEP_ENCODER_NAME = "spectrostream_encoder_step"
 
 
 def load_audio(wav_path: str | Path) -> np.ndarray:
-    """Load a WAV file and prepare it for SpectroStream encoding.
+    """Load an audio file (WAV/MP3/FLAC/OGG/M4A) and prepare it for SpectroStream.
 
     The audio is scaled to float32 [-1, 1], converted to stereo if mono,
     resampled to 48kHz if needed and truncated to a whole number of frames.
@@ -46,23 +45,16 @@ def load_audio(wav_path: str | Path) -> np.ndarray:
     Returns:
         Float32 array of shape (num_samples, 2) in [-1, 1] at 48kHz stereo.
     """
-    sample_rate, audio_samples = wavfile.read(wav_path)
+    audio_samples, sample_rate = audio.read_audio_samples(wav_path)
 
-    # Scale integer samples to float32 [-1, 1].
-    if np.issubdtype(audio_samples.dtype, np.integer):
-        dtype_max = np.iinfo(audio_samples.dtype).max
-        audio_samples = audio_samples.astype(np.float32) / dtype_max
-    else:
-        audio_samples = audio_samples.astype(np.float32)
-
-    # Ensure 2D: (num_samples, num_channels).
-    if audio_samples.ndim == 1:
-        audio_samples = audio_samples[:, np.newaxis]
-
-    # Convert mono to stereo by duplicating.
+    # Convert mono to stereo by duplicating; reject unsupported channel counts.
     if audio_samples.shape[1] == 1:
         audio_samples = np.concatenate(
             [audio_samples, audio_samples], axis=1
+        )
+    elif audio_samples.shape[1] != 2:
+        raise ValueError(
+            f"Unsupported channel count {audio_samples.shape[1]} in {wav_path}; expected mono or stereo."
         )
 
     # Resample to 48kHz if needed (FFT-padded librosa resample for consistency
@@ -78,7 +70,7 @@ def load_audio(wav_path: str | Path) -> np.ndarray:
             pad_width=[(0, new_n - n)] + [(0, 0)] * (audio_samples.ndim - 1),
         )
         ys = librosa.resample(
-            padded.T.squeeze(),
+            padded.T,
             orig_sr=sample_rate,
             target_sr=SAMPLE_RATE,
             res_type="scipy",

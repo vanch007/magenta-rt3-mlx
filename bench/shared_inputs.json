@@ -1,0 +1,92 @@
+{
+  "description": "Shared audio inputs selected from /Users/vanch/yue2-mlx/inputs/covers/ (read-only) for controlled comparison between YuE2-MLX and Magenta RealTime 3 (MRT3).",
+  "tracks": [
+    {
+      "id": "see_tinh_chorus_30s",
+      "label": "See Tinh Chorus (Full Mix, 30s Upbeat Dance-Pop)",
+      "source_path": "/Users/vanch/yue2-mlx/inputs/covers/see_tinh/see_tinh_chorus_30s.wav",
+      "source_sha256": "a0c42f32dd9d094eedcff455f63a51682df1b6e9dfbb33d3b9a42dfef64be819",
+      "source_format": "wav_pcm_s16le",
+      "source_sample_rate": 44100,
+      "source_channels": 2,
+      "duration_seconds": 30.0,
+      "source_lufs": -7.5,
+      "source_true_peak_dbtp": 0.8,
+      "genre_bpm": "Disco pop / V-pop dance, ~97-120 BPM",
+      "yue2": {
+        "cover_task": "melody-full",
+        "cot": "melody",
+        "reference_abc_path": "/Users/vanch/yue2-mlx/inputs/covers/see_tinh/see_tinh_clean_melody.abc",
+        "style": "Disco pop, funk dance-pop, cheerful female vocal, bouncy bassline, groovy rhythm, 120 BPM",
+        "lyrics": "[verse]\n说一句话能让你开心吗\n多说一句又怕惹你心烦\n像个傻瓜在原地转圈圈\n要不干脆就向你坦白吧\n\n[chorus]\n遇见你的瞬间心动就亮起\n叮叮当当叮当心跳的声音\n停不下来停不下来一直响个不停\n遇见你的瞬间心动就亮起\n别再去算计算计谁付出更多\n爱就要轰轰烈烈跳进银河里",
+        "seed": 42,
+        "max_tokens": 1500
+      },
+      "mrt3": {
+        "prompt": "Disco pop, funk dance-pop, bouncy synth bass, funky electric guitar, bright brass, 120 BPM",
+        "roles": ["bass", "drums", "bass+drums+other"],
+        "temperature": 1.0,
+        "top_k": 30,
+        "cfg_scales": {"musiccoca": 1.4, "audio": 0.6, "role": 3.6}
+      }
+    },
+    {
+      "id": "see_tinh_vocals_30s",
+      "label": "See Tinh Isolated Vocals (Dry Stem, 30s Vocal Accompaniment Test)",
+      "source_path": "/Users/vanch/yue2-mlx/inputs/covers/see_tinh/separated/htdemucs/see_tinh_chorus_30s/vocals.wav",
+      "source_sha256": "c3e6db01825019aff12307485d2764a65aadcccfa9a77145a589e4f1036f790c",
+      "source_format": "wav_pcm_s16le",
+      "source_sample_rate": 44100,
+      "source_channels": 2,
+      "duration_seconds": 30.0,
+      "source_lufs": -13.4,
+      "source_true_peak_dbtp": -1.4,
+      "genre_bpm": "Isolated female pop vocal stem, ~97-120 BPM",
+      "yue2": {
+        "cover_task": "melody-vocal",
+        "cot": "melody",
+        "reference_abc_path": null,
+        "style": "Funky disco pop, cheerful female vocal, groovy slap bass, live drums, bright electric piano, 97 BPM",
+        "lyrics": "[verse]\n说一句话就让你开心\n多说一句又怕你烦\n傻傻在原地转着圈\n要不干脆向你坦白\n\n[chorus]\n遇见你的瞬间心动就亮起\n叮叮当当叮当心跳的声音\n停不下来停不下来响个不停\n遇见你的瞬间心动就亮起",
+        "seed": 2026,
+        "max_tokens": 1500
+      },
+      "mrt3": {
+        "prompt": "Disco pop, funk dance-pop, bouncy synth bass, funky electric guitar, energetic four-on-the-floor drums, 120 BPM",
+        "roles": ["bass", "drums", "bass+drums+other"],
+        "temperature": 1.0,
+        "top_k": 30,
+        "cfg_scales": {"musiccoca": 1.4, "audio": 0.6, "role": 3.6}
+      }
+    },
+    {
+      "id": "tiaolouji_chorus_28s",
+      "label": "Tiaolouji Chorus (Full Mix, 28.5s Pop Ballad)",
+      "source_path": "/Users/vanch/yue2-mlx/inputs/covers/tiaolouji_chorus_orig.mp3",
+      "source_sha256": "f00b62ca35518fb1b36c6c8f53bdbecaaf8ab15e3bf6782ac146086a8d78624f",
+      "source_format": "mp3",
+      "source_sample_rate": 44100,
+      "source_channels": 2,
+      "duration_seconds": 28.525714,
+      "source_lufs": -9.9,
+      "source_true_peak_dbtp": 1.3,
+      "genre_bpm": "Chinese/Vietnamese pop ballad, ~88-128 BPM",
+      "yue2": {
+        "cover_task": "melody-full",
+        "cot": "melody",
+        "reference_abc_path": "/Users/vanch/yue2-mlx/inputs/covers/tiaolouji_clean_melody.abc",
+        "style": "Vietnamese pop ballad, V-pop, emotional male vocal, warm acoustic piano, gentle strings, 88 BPM",
+        "lyrics": "[verse]\nBaby tình ta tựa như tháp rơi tự do\nVút bay lên cao rồi lao xuống đáy vực sâu\nMang đến cuồng say rồi tim vỡ tan ngậm ngùi\nTrời vừa hửng nắng lòng anh bão giông ngập tràn\n\n[verse]\nThực ra em vẫn còn vương vấn trong lòng thôi\nSao em lặng im để cay đắng dâng tràn mi\nHãy cứ lừa dối bảo rằng vẫn yêu một lần\n\n[chorus]\nBaby tình ta tháp rơi tự do",
+        "seed": 42,
+        "max_tokens": 1500
+      },
+      "mrt3": {
+        "prompt": "Vietnamese pop ballad, emotional warm acoustic piano, gentle strings, modern R&B drums, 88 BPM",
+        "roles": ["bass", "drums", "bass+drums+other"],
+        "temperature": 1.0,
+        "top_k": 30,
+        "cfg_scales": {"musiccoca": 1.4, "audio": 0.6, "role": 3.6}
+      }
+    }
+  ]
+}

@@ -15,12 +15,57 @@
 """Audio processing utils."""
 
 import functools
+import os
+import shutil
+import subprocess
+import tempfile
 from typing import BinaryIO, Optional
 
 import librosa
 import numpy as np
 import resampy
 import soundfile as sf
+
+
+def read_audio_samples(file: str | os.PathLike | BinaryIO) -> tuple[np.ndarray, int]:
+  """Read audio samples as float32 [-1, 1] 2D [samples, channels] and sample rate.
+
+  Uses soundfile directly for WAV/FLAC/OGG/MP3 and falls back to ffmpeg or macOS
+  afconvert for container formats like .m4a/.aac.
+  """
+  if not isinstance(file, (str, os.PathLike)):
+    samples, sr = sf.read(file, dtype="float32", always_2d=True)
+    return samples, sr
+
+  path_str = os.fspath(file)
+  try:
+    samples, sr = sf.read(path_str, dtype="float32", always_2d=True)
+    return samples, sr
+  except sf.LibsndfileError as orig_err:
+    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+      tmp_wav = tmp.name
+    try:
+      ffmpeg_bin = shutil.which("ffmpeg")
+      afconvert_bin = shutil.which("afconvert")
+      if ffmpeg_bin:
+        cmd = [
+            ffmpeg_bin, "-v", "error", "-y", "-i", path_str,
+            "-f", "wav", "-acodec", "pcm_f32le", tmp_wav,
+        ]
+      elif afconvert_bin:
+        cmd = [afconvert_bin, "-f", "WAVE", "-d", "LEF32", path_str, tmp_wav]
+      else:
+        raise orig_err
+      proc = subprocess.run(cmd, capture_output=True, text=True)
+      if proc.returncode != 0:
+        raise RuntimeError(
+            f"Failed to decode {path_str} via {cmd[0]}: {proc.stderr.strip()}"
+        ) from orig_err
+      samples, sr = sf.read(tmp_wav, dtype="float32", always_2d=True)
+      return samples, sr
+    finally:
+      if os.path.exists(tmp_wav):
+        os.remove(tmp_wav)
 
 
 class Waveform:
@@ -175,8 +220,9 @@ class Waveform:
     sf.write(file, self.samples, self.sample_rate, **kwargs)
 
   @classmethod
-  def from_file(cls, file: str | BinaryIO) -> "Waveform":
-    return Waveform(*sf.read(file))
+  def from_file(cls, file: str | os.PathLike | BinaryIO) -> "Waveform":
+    samples, sr = read_audio_samples(file)
+    return Waveform(samples, sr)
 
   def __getitem__(self, key: slice) -> "Waveform":
     return Waveform(self._samples[key], self.sample_rate)

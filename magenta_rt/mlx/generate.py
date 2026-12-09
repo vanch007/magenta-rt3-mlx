@@ -20,7 +20,8 @@ from pathlib import Path
 
 from magenta_rt import MagentaRTMlx, MagentaRTA2AMlxfn, MagentaRTStdMlxfn
 from magenta_rt import audio, paths
-from magenta_rt.config import MUSICCOCA
+from magenta_rt.config import INPUT_SPECTROSTREAM, MUSICCOCA
+from magenta_rt.mlx import model as model_configs
 
 
 logging.basicConfig(level=logging.INFO, force=True)
@@ -50,6 +51,13 @@ def main(
     output: str | None = None,
 ):
     a2a_input = input_audio is not None
+    if not use_a2a:
+        try:
+            exp = model_configs.get_model_class(model_name)()
+            if any(c.key == INPUT_SPECTROSTREAM.key for c in exp.input_configs):
+                use_a2a = True
+        except ValueError:
+            pass
     if a2a_input and not (use_a2a and use_mlxfn):
         raise ValueError("--input-audio needs the A2A .mlxfn model (--use-a2a, --mlxfn).")
     # With an input track, default to the recommended A2A settings.
@@ -118,10 +126,13 @@ def main(
         else:
             wav, state = mrt.generate(conditioning={MUSICCOCA.key: embedding}, frames=frames)
     elapsed = time.time() - start_time
-    ms_per_step = (elapsed / frames) * 1000
-    print(f"Generated {frames} frames in {elapsed:.1f}s "
-          f"({frames/elapsed:.1f} steps/s, {ms_per_step:.1f} ms/step)")
-    print(f"Target: 25 steps/s, 40 ms/step for real-time")
+    if frames > 0:
+        ms_per_step = (elapsed / frames) * 1000
+        print(f"Generated {frames} frames in {elapsed:.1f}s "
+              f"({frames/elapsed:.1f} steps/s, {ms_per_step:.1f} ms/step)")
+        print(f"Target: 25 steps/s, 40 ms/step for real-time")
+    else:
+        print(f"Generated 0 frames in {elapsed:.1f}s (input shorter than 1 step-encoder frame).")
 
     # --- Save output ---
     if output is not None:

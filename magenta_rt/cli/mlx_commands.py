@@ -27,7 +27,7 @@ def mlx():
 
 @mlx.command()
 @click.option("--prompt", default="disco funk", help="Text conditioning for MusicCoCa.")
-@click.option("--model", default=paths.DEFAULT_MODEL_NAME, type=str, help="Model variant name (e.g. 'mrt2_base', 'mrt2_small').")
+@click.option("--model", default=None, type=str, help="Model variant name (e.g. 'mrt2_base', 'mrt2_small', 'mrt3_base'; defaults to 'mrt3_base' with --use-a2a/--input-audio, else 'mrt2_base').")
 @click.option("--duration", default=None, type=float, help="Duration in seconds (default: 4, or the whole --input-audio).")
 @click.option("--bits", default=None, type=click.Choice(["2", "3", "4", "5", "6", "8", "16", "32"]), help="Bit quantization level.")
 @click.option("--temperature", default=None, type=float, help="Sampling temperature (default: 1.3; 1.0 with --input-audio).")
@@ -40,7 +40,7 @@ def mlx():
 @click.option("--mlxfn/--no-mlxfn", default=True, help="Use exported .mlxfn model (default) or Python model.")
 @click.option("--mlxfn-name", default=None, type=str, help="Exported model directory name in models/ (default: registry entry for --model).")
 @click.option("--use-a2a/--no-a2a", default=False, help="Use Audio-To-Audio model.")
-@click.option("--input-audio", default=None, type=click.Path(exists=True, dir_okay=False), help="A2A: WAV file to accompany (implies --use-a2a).")
+@click.option("--input-audio", default=None, type=click.Path(exists=True, dir_okay=False), help="A2A: audio file (WAV/MP3/FLAC/M4A) to accompany (implies --use-a2a).")
 @click.option("--role", default=None, type=str, help="A2A: target role, e.g. bass, drums, other (default: masked).")
 @click.option("--output", "-o", default=None, type=click.Path(dir_okay=False), help="Output WAV path (default: under the outputs directory).")
 def generate(prompt, model, duration, bits, temperature, top_k,
@@ -48,6 +48,9 @@ def generate(prompt, model, duration, bits, temperature, top_k,
              checkpoint, mlxfn, mlxfn_name, use_a2a, input_audio, role, output):
     """Generate audio with the MLX backend."""
     bits = int(bits) if bits else None
+    is_a2a = use_a2a or input_audio is not None
+    if model is None:
+        model = "mrt3_base" if is_a2a else paths.DEFAULT_MODEL_NAME
 
     from magenta_rt.mlx.generate import main as run
     kwargs = dict(
@@ -64,7 +67,7 @@ def generate(prompt, model, duration, bits, temperature, top_k,
         checkpoint=checkpoint,
         use_mlxfn=mlxfn,
         mlxfn_name=mlxfn_name,
-        use_a2a=use_a2a or input_audio is not None,
+        use_a2a=is_a2a,
         input_audio=input_audio,
         role=role,
         output=output,
