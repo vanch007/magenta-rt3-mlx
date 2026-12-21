@@ -157,3 +157,8 @@ Please cite our previous [technical report](https://arxiv.org/abs/2508.04651):
     year={2025}
 }
 ```
+
+## Author
+
+- **X (Twitter)**: [@vanchYe](https://x.com/vanchYe) — Mac Local AI / Apple Silicon MLX benchmarks & ports
+- **GitHub**: [vanch007](https://github.com/vanch007)
